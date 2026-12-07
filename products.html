@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Products Catalogue | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/products.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Solar Products Catalogue</h1>
+      <p>Filter by category, search by name or SKU, and compare technical specifications.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding:36px 0 64px;">
+    <div class="container catalog-layout">
+      <!-- Filters Sidebar -->
+      <aside class="filter-panel">
+        <h3>Categories</h3>
+        <ul class="filter-list" id="catalog-category-list"></ul>
+
+        <h3>Availability</h3>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;cursor:pointer;">
+          <input type="checkbox" id="catalog-instock-only" />
+          <span>In-Stock Only</span>
+        </label>
+      </aside>
+
+      <!-- Main Product Listing -->
+      <div>
+        <div class="catalog-toolbar">
+          <div style="flex:1;min-width:220px;">
+            <input type="search" id="catalog-search" class="form-control" placeholder="Search solar panels, inverters, SKU..." />
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span id="catalog-result-count" style="font-size:0.86rem;color:var(--slate-600);white-space:nowrap;"></span>
+            <select id="catalog-sort" class="form-control" style="width:auto;">
+              <option value="featured">Sort: Featured</option>
+              <option value="bestseller">Sort: Best Selling</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="catalog-grid" id="catalog-products-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="./js/config.js"></script>
+  <script type="module">
+    import { initSharedLayout } from './js/supabase.js';
+    import { updateNavbarAuth } from './js/auth.js';
+    import { refreshCartBadge } from './js/cart.js';
+    import { initCatalogPage } from './js/products.js';
+
+    initSharedLayout('products');
+    await Promise.all([updateNavbarAuth(), refreshCartBadge(), initCatalogPage()]);
+  </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us &amp; Solar Enquiry | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Contact SunGET Solar</h1>
+      <p>Request a custom solar quotation, installation site survey, or order assistance.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container contact-grid">
+      <div class="card">
+        <h2 style="margin:0 0 12px;">Get in Touch</h2>
+        <p style="margin-bottom:20px;">Our solar engineering and customer support team responds within 1 business day.</p>
+        <div style="display:grid;gap:14px;font-size:0.94rem;">
+          <div>
+            <strong>Headquarters &amp; Experience Center</strong><br/>
+            <span style="color:var(--slate-600);">Plot 42, Solar Tech Park, Sector 18, Gurugram, Haryana 122015</span>
+          </div>
+          <div>
+            <strong>Sales &amp; Technical Helpline</strong><br/>
+            <span style="color:var(--slate-600);">+91 98765 43210 (Mon–Sat, 9 AM – 7 PM IST)</span>
+          </div>
+          <div>
+            <strong>Email</strong><br/>
+            <span style="color:var(--slate-600);">support@sungetsolar.com</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 16px;">Send an Enquiry</h2>
+        <div id="enquiry-feedback" style="display:none;"></div>
+        <form id="contact-enquiry-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="enq-name">Full Name</label>
+              <input id="enq-name" name="name" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="enq-phone">Phone Number</label>
+              <input id="enq-phone" name="phone" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="enq-email">Email Address</label>
+              <input id="enq-email" name="email" type="email" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="enq-type">Enquiry Type</label>
+              <select id="enq-type" name="enquiry_type" class="form-control">
+                <option value="Product Quote">Product Quote</option>
+                <option value="Solar Installation">Rooftop Solar Installation</option>
+                <option value="Order Support">Order Support</option>
+                <option value="Bulk / B2B">Bulk / Commercial Order</option>
+                <option value="General">General Enquiry</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="enq-subject">Subject</label>
+            <input id="enq-subject" name="subject" class="form-control" placeholder="e.g., 5kW Hybrid Solar System Quote" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="enq-message">Message</label>
+            <textarea id="enq-message" name="message" class="form-control" rows="4" placeholder="Tell us about your roof area, monthly electricity bill, or product question..." required></textarea>
+          </div>
+          <button type="submit" id="enq-submit-btn" class="btn btn-primary btn-lg">Submit Enquiry</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="./js/config.js"></script>
+  <script type="module">
+    import { getSupabase, initSharedLayout, showToast } from './js/supabase.js';
+    import { getCurrentUser, getUserProfile, updateNavbarAuth } from './js/auth.js';
+    import { refreshCartBadge } from './js/cart.js';
+
+    initSharedLayout('contact');
+    await Promise.all([updateNavbarAuth(), refreshCartBadge()]);
+
+    const user = await getCurrentUser();
+    if (user) {
+      const profile = await getUserProfile(user.id);
+      if (profile) {
+        document.getElementById('enq-name').value = profile.full_name || '';
+        document.getElementById('enq-email').value = profile.email || user.email || '';
+        document.getElementById('enq-phone').value = profile.phone || '';
+      }
+    }
+
+    const form = document.getElementById('contact-enquiry-form');
+    const feedback = document.getElementById('enquiry-feedback');
+    const btn = document.getElementById('enq-submit-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const supabase = getSupabase();
+      if (!supabase) {
+        feedback.className = 'alert alert-error';
+        feedback.textContent = 'Please configure Supabase in js/config.js to submit live enquiries.';
+        feedback.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      const fd = new FormData(form);
+      const { error } = await supabase.from('enquiries').insert({
+        user_id: user?.id || null,
+        name: fd.get('name'),
+        email: fd.get('email'),
+        phone: fd.get('phone'),
+        enquiry_type: fd.get('enquiry_type'),
+        subject: fd.get('subject'),
+        message: fd.get('message'),
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Submit Enquiry';
+
+      if (error) {
+        feedback.className = 'alert alert-error';
+        feedback.textContent = error.message;
+        feedback.style.display = 'block';
+        return;
+      }
+
+      feedback.className = 'alert alert-success';
+      feedback.textContent = 'Thank you! Your enquiry has been logged and assigned to our solar team.';
+      feedback.style.display = 'block';
+      showToast('Enquiry submitted successfully!', 'success');
+      form.reset();
+    });
+  </script>
+</body>
+</html>

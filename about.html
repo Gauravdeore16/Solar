@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>About SunGET Solar</h1>
+      <p>Making clean, reliable, high-efficiency solar power accessible across every home and business.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="hero-grid" style="align-items:center;margin-bottom:54px;">
+        <div>
+          <span class="section-eyebrow">Our Mission</span>
+          <h2 class="section-title" style="margin-bottom:14px;">Engineering India's Clean Energy Transition</h2>
+          <p style="color:var(--slate-700);">
+            SunGET Solar brings Tier-1 solar equipment directly to homeowners, EPC contractors, farms, and commercial enterprises through a transparent online ordering platform.
+          </p>
+          <p style="color:var(--slate-700);">
+            Every module, hybrid inverter, and LiFePO4 battery in our catalogue undergoes strict quality benchmarking for high ambient temperatures, low-light yield, and long-term durability.
+          </p>
+          <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+            <a href="./products.html" class="btn btn-primary">Explore Products</a>
+            <a href="./contact.html" class="btn btn-outline">Talk to an Engineer</a>
+          </div>
+        </div>
+        <div>
+          <img src="./assets/images/hero-solar.svg" alt="SunGET Solar Engineering" style="border-radius:18px;box-shadow:var(--shadow-md);" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Residential Rooftop Systems</h3>
+          <p>On-grid net-metering and hybrid battery-backed packages sized from 2kW to 15kW for villas and independent homes.</p>
+        </div>
+        <div class="card">
+          <h3>Commercial &amp; Industrial EPC</h3>
+          <p>High-capacity 25kW–500kW solar installations engineered to cut daytime peak tariff costs with 3–4 year payback.</p>
+        </div>
+        <div class="card">
+          <h3>Pan-India Logistics &amp; Support</h3>
+          <p>Insured transit packaging for glass modules and lithium banks, backed by dedicated warranty &amp; technical support.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="./js/config.js"></script>
+  <script type="module">
+    import { initSharedLayout } from './js/supabase.js';
+    import { updateNavbarAuth } from './js/auth.js';
+    import { refreshCartBadge } from './js/cart.js';
+
+    initSharedLayout('about');
+    await Promise.all([updateNavbarAuth(), refreshCartBadge()]);
+  </script>
+</body>
+</html>

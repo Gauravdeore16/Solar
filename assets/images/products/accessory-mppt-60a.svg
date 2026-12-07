@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="18" fill="#f1f5f9"/>
+  <rect x="108" y="46" width="184" height="208" rx="18" fill="#0f294a" stroke="#38bdf8" stroke-width="3"/>
+  <rect x="136" y="76" width="128" height="68" rx="8" fill="#1e3a8a"/>
+  <text x="200" y="106" text-anchor="middle" font-family="monospace" font-size="18" font-weight="800" fill="#34d399">60A MPPT</text>
+  <text x="200" y="128" text-anchor="middle" font-family="monospace" font-size="12" fill="#e2e8f0">12V/24V/48V AUTO</text>
+  <circle cx="152" cy="180" r="10" fill="#f59e0b"/>
+  <circle cx="200" cy="180" r="10" fill="#10b981"/>
+  <circle cx="248" cy="180" r="10" fill="#ef4444"/>
+  <rect x="136" y="216" width="128" height="20" rx="4" fill="#334155"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="18" fill="#f8fafc"/>
+  <rect x="115" y="42" width="170" height="216" rx="18" fill="#ffffff" stroke="#0f294a" stroke-width="4"/>
+  <rect x="115" y="42" width="170" height="50" rx="16" fill="#0f294a"/>
+  <text x="200" y="72" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="800" fill="#fbbf24">SUNGET HYBRID</text>
+  <rect x="142" y="112" width="116" height="58" rx="8" fill="#0f172a"/>
+  <text x="200" y="138" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="#34d399">5.0 kW MPPT</text>
+  <text x="200" y="156" text-anchor="middle" font-family="monospace" font-size="11" fill="#93c5fd">EFF 97.6% | WIFI</text>
+  <circle cx="160" cy="196" r="8" fill="#10b981"/>
+  <circle cx="200" cy="196" r="8" fill="#f59e0b"/>
+  <circle cx="240" cy="196" r="8" fill="#38bdf8"/>
+  <rect x="155" y="220" width="90" height="22" rx="6" fill="#e2e8f0"/>
+</svg>

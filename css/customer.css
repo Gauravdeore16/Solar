@@ -1,0 +1,182 @@
+/* ============================================================================
+   SunGET Solar — Customer Portal, Cart, Checkout & Orders Styles
+   ============================================================================ */
+
+.portal-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.portal-sidebar {
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  position: sticky;
+  top: 94px;
+}
+
+.portal-user-badge {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--slate-50);
+  margin-bottom: 14px;
+}
+.portal-user-badge strong { display: block; color: var(--navy-900); }
+.portal-user-badge span { font-size: 0.8rem; color: var(--slate-500); word-break: break-all; }
+
+.portal-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.portal-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--slate-700);
+}
+.portal-nav a:hover { background: var(--slate-100); }
+.portal-nav a.active {
+  background: var(--navy-900);
+  color: var(--white);
+}
+
+/* Cart & Checkout Two-Column */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 0.9fr;
+  gap: 26px;
+  align-items: start;
+}
+
+.cart-item-row {
+  display: grid;
+  grid-template-columns: 88px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--slate-200);
+}
+.cart-item-row:last-child { border-bottom: none; }
+.cart-item-row img {
+  width: 88px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--slate-100);
+}
+
+.summary-box {
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  position: sticky;
+  top: 94px;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 0.95rem;
+  color: var(--slate-700);
+}
+.summary-total {
+  border-top: 2px solid var(--slate-200);
+  margin-top: 10px;
+  padding-top: 14px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+/* Address & Payment Selection Cards */
+.select-cards {
+  display: grid;
+  gap: 12px;
+}
+.select-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1.5px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition);
+  background: var(--white);
+}
+.select-card:has(input:checked) {
+  border-color: var(--amber-500);
+  background: #fffbeb;
+}
+
+/* Order Timeline */
+.timeline {
+  list-style: none;
+  padding: 0 0 0 18px;
+  margin: 14px 0 0;
+  border-left: 2px solid var(--slate-200);
+  display: grid;
+  gap: 16px;
+}
+.timeline li { position: relative; padding-left: 12px; }
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: -25px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--amber-500);
+  border: 2px solid var(--white);
+  box-shadow: 0 0 0 2px var(--amber-500);
+}
+
+/* Data Table */
+.table-wrap { overflow-x: auto; }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.data-table th,
+.data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--slate-200);
+  text-align: left;
+}
+.data-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--slate-600);
+  background: var(--slate-50);
+}
+
+/* Printable Invoice Card */
+.invoice-box {
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+}
+
+@media (max-width: 960px) {
+  .portal-layout, .checkout-grid { grid-template-columns: 1fr; }
+  .portal-sidebar, .summary-box { position: static; }
+}
+
+@media (max-width: 580px) {
+  .cart-item-row { grid-template-columns: 64px 1fr; }
+}

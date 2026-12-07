@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/products.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="section" style="padding:36px 0 64px;">
+    <div class="container">
+      <div style="margin-bottom:18px;">
+        <a href="./products.html" style="color:var(--navy-700);font-weight:600;font-size:0.9rem;">&larr; Back to Solar Products</a>
+      </div>
+      <div id="product-details-container">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="./js/config.js"></script>
+  <script type="module">
+    import { initSharedLayout } from './js/supabase.js';
+    import { updateNavbarAuth } from './js/auth.js';
+    import { refreshCartBadge } from './js/cart.js';
+    import { initProductDetailsPage } from './js/products.js';
+
+    initSharedLayout('products');
+    await Promise.all([updateNavbarAuth(), refreshCartBadge(), initProductDetailsPage()]);
+  </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer &amp; Staff Login | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="../assets/logo/sunget-logo.svg" alt="SunGET Solar" />
+        <h1>Welcome Back</h1>
+        <p>Sign in to access your saved cart, addresses, and order tracking.</p>
+      </div>
+
+      <div id="login-alert" style="display:none;"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <input id="login-email" type="email" class="form-control" placeholder="rahul@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input id="login-password" type="password" class="form-control" placeholder="Enter your password" required />
+        </div>
+        <div class="auth-links-row">
+          <a href="./forgot-password.html">Forgot password?</a>
+        </div>
+        <button type="submit" id="login-btn" class="btn btn-primary btn-lg btn-block">Sign In</button>
+      </form>
+
+      <div class="auth-footer">
+        New to SunGET Solar? <a href="./register.html">Create an account</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../js/config.js"></script>
+  <script type="module">
+    import { initSharedLayout, showToast } from '../js/supabase.js';
+    import { getCurrentUser, getUserRole, loginUser, updateNavbarAuth } from '../js/auth.js';
+    import { refreshCartBadge } from '../js/cart.js';
+
+    initSharedLayout('login');
+    await Promise.all([updateNavbarAuth(), refreshCartBadge()]);
+
+    const params = new URLSearchParams(window.location.search);
+    const nextUrl = params.get('next');
+    const existing = await getCurrentUser();
+    if (existing) {
+      const role = await getUserRole(existing.id);
+      window.location.href = nextUrl || (role === 'admin' || role === 'staff' ? '../admin/index.html' : '../customer/account.html');
+    }
+
+    const form = document.getElementById('login-form');
+    const alertBox = document.getElementById('login-alert');
+    const btn = document.getElementById('login-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const data = await loginUser({ email, password });
+
+        showToast('Signed in successfully!', 'success');
+        const role = data.user ? await getUserRole(data.user.id) : 'customer';
+        window.location.href = nextUrl || (role === 'admin' || role === 'staff' ? '../admin/index.html' : '../customer/account.html');
+      } catch (err) {
+        alertBox.className = 'alert alert-error';
+        alertBox.textContent = err.message || 'Invalid email or password.';
+        alertBox.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>My Solar Account</h1>
+      <p>Manage your orders, saved addresses, wishlist, and profile details.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding:36px 0 64px;">
+    <div class="container portal-layout">
+      <div id="customer-sidebar-slot"></div>
+      <div id="account-dashboard-content">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../js/config.js"></script>
+  <script type="module">
+    import { escapeHtml, formatDate, formatINR, getSupabase, initSharedLayout, resolveAssetUrl, statusBadge } from '../js/supabase.js';
+    import { getUserProfile, renderCustomerSidebar, requireAuth, updateNavbarAuth } from '../js/auth.js';
+    import { getCartItems, refreshCartBadge } from '../js/cart.js';
+
+    initSharedLayout();
+    await updateNavbarAuth();
+    const user = await requireAuth();
+    if (user) {
+      await Promise.all([renderCustomerSidebar('account'), refreshCartBadge()]);
+      const supabase = getSupabase();
+      const [profile, { data: orders }, { data: addresses }, { data: wishlist }, cartItems] = await Promise.all([
+        getUserProfile(user.id),
+        supabase.from('orders').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+        supabase.from('addresses').select('*').eq('user_id', user.id),
+        supabase.from('wishlists').select('id, product:products(id, name, slug, price, image_url)').eq('user_id', user.id),
+        getCartItems(),
+      ]);
+
+      const content = document.getElementById('account-dashboard-content');
+      content.innerHTML = `
+        <div style="display:grid;gap:22px;">
+          <div class="card">
+            <h2 style="margin:0 0 6px;">Hello, ${escapeHtml(profile?.full_name || 'Customer')}!</h2>
+            <p style="margin:0;">Account Email: <strong>${escapeHtml(user.email)}</strong> &bull; Phone: <strong>${escapeHtml(profile?.phone || 'Not set')}</strong></p>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <span style="color:var(--slate-500);font-size:0.84rem;font-weight:700;">TOTAL ORDERS</span>
+              <strong style="display:block;font-size:1.8rem;margin:6px 0;">${orders?.length || 0}</strong>
+              <a href="./orders.html" style="color:var(--amber-600);font-weight:700;font-size:0.88rem;">View Order History &rarr;</a>
+            </div>
+            <div class="card">
+              <span style="color:var(--slate-500);font-size:0.84rem;font-weight:700;">ITEMS IN CART</span>
+              <strong style="display:block;font-size:1.8rem;margin:6px 0;">${cartItems.reduce((s, i) => s + i.quantity, 0)}</strong>
+              <a href="./cart.html" style="color:var(--amber-600);font-weight:700;font-size:0.88rem;">Open Cart &rarr;</a>
+            </div>
+            <div class="card">
+              <span style="color:var(--slate-500);font-size:0.84rem;font-weight:700;">SAVED ADDRESSES</span>
+              <strong style="display:block;font-size:1.8rem;margin:6px 0;">${addresses?.length || 0}</strong>
+              <a href="./addresses.html" style="color:var(--amber-600);font-weight:700;font-size:0.88rem;">Manage Addresses &rarr;</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="margin:0;">Recent Orders</h3>
+              <a href="./orders.html" class="btn btn-outline btn-sm">All Orders</a>
+            </div>
+            ${
+              orders?.length
+                ? `
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead><tr><th>Order #</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                      <tbody>
+                        ${orders
+                          .slice(0, 4)
+                          .map(
+                            (o) => `
+                            <tr>
+                              <td><strong>${escapeHtml(o.order_number)}</strong></td>
+                              <td>${formatDate(o.created_at)}</td>
+                              <td><strong>${formatINR(o.total_amount)}</strong></td>
+                              <td>${statusBadge(o.order_status)}</td>
+                              <td><a href="./order-details.html?id=${encodeURIComponent(o.id)}" class="btn btn-outline btn-sm">Track</a></td>
+                            </tr>
+                          `,
+                          )
+                          .join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                `
+                : '<p style="margin:0;color:var(--slate-600);">No orders yet. <a href="../products.html" style="color:var(--amber-600);font-weight:700;">Start shopping</a>.</p>'
+            }
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 12px;">Saved Wishlist (${wishlist?.length || 0})</h3>
+            ${
+              wishlist?.length
+                ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;">
+                    ${wishlist
+                      .map((w) => {
+                        const p = Array.isArray(w.product) ? w.product[0] : w.product;
+                        if (!p) return '';
+                        return `
+                          <a href="../product-details.html?slug=${encodeURIComponent(p.slug)}" style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--slate-200);border-radius:10px;">
+                            <img src="${resolveAssetUrl(p.image_url)}" alt="" style="width:52px;height:42px;object-fit:cover;border-radius:6px;" />
+                            <div>
+                              <strong style="font-size:0.86rem;display:block;">${escapeHtml(p.name)}</strong>
+                              <span style="font-size:0.82rem;color:var(--amber-600);font-weight:700;">${formatINR(p.price)}</span>
+                            </div>
+                          </a>
+                        `;
+                      })
+                      .join('')}
+                  </div>`
+                : '<p style="margin:0;color:var(--slate-600);">No saved wishlist items yet.</p>'
+            }
+          </div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

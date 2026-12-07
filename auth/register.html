@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Customer Account | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="../assets/logo/sunget-logo.svg" alt="SunGET Solar" />
+        <h1>Create Your Account</h1>
+        <p>Save your solar cart, delivery addresses, and track every order.</p>
+      </div>
+
+      <div id="register-alert" style="display:none;"></div>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" class="form-control" placeholder="Rahul Verma" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address</label>
+          <input id="reg-email" type="email" class="form-control" placeholder="rahul@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-phone">Phone Number</label>
+          <input id="reg-phone" type="tel" class="form-control" placeholder="9876543210" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password (min 6 characters)</label>
+          <input id="reg-password" type="password" minlength="6" class="form-control" placeholder="Create a strong password" required />
+        </div>
+        <button type="submit" id="register-btn" class="btn btn-primary btn-lg btn-block">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="./login.html">Sign in here</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../js/config.js"></script>
+  <script type="module">
+    import { initSharedLayout, showToast } from '../js/supabase.js';
+    import { registerUser, updateNavbarAuth } from '../js/auth.js';
+    import { refreshCartBadge } from '../js/cart.js';
+
+    initSharedLayout('register');
+    await Promise.all([updateNavbarAuth(), refreshCartBadge()]);
+
+    const form = document.getElementById('register-form');
+    const alertBox = document.getElementById('register-alert');
+    const btn = document.getElementById('register-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Creating Account...';
+
+      try {
+        const res = await registerUser({
+          fullName: document.getElementById('reg-name').value.trim(),
+          email: document.getElementById('reg-email').value.trim(),
+          phone: document.getElementById('reg-phone').value.trim(),
+          password: document.getElementById('reg-password').value,
+        });
+
+        if (res.session) {
+          showToast('Account created! Welcome to SunGET Solar.', 'success');
+          window.location.href = '../customer/account.html';
+        } else {
+          alertBox.className = 'alert alert-success';
+          alertBox.textContent = 'Account created! Please check your email inbox to verify your email address, then log in.';
+          alertBox.style.display = 'block';
+          form.reset();
+        }
+      } catch (err) {
+        alertBox.className = 'alert alert-error';
+        alertBox.textContent = err.message || 'Registration failed.';
+        alertBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

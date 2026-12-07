@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Profile &amp; Password</h1>
+      <p>Update your personal details or change your account password.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding:36px 0 64px;">
+    <div class="container portal-layout">
+      <div id="customer-sidebar-slot"></div>
+      <div style="display:grid;gap:22px;">
+        <div class="card">
+          <h2 style="margin:0 0 16px;font-size:1.2rem;">Personal Information</h2>
+          <form id="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="prof-name">Full Name</label>
+                <input id="prof-name" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-phone">Phone Number</label>
+                <input id="prof-phone" class="form-control" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prof-email">Email Address</label>
+              <input id="prof-email" class="form-control" disabled />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 16px;font-size:1.2rem;">Change Password</h2>
+          <form id="password-form">
+            <div class="form-group" style="max-width:380px;">
+              <label class="form-label" for="prof-new-password">New Password (min 6 characters)</label>
+              <input id="prof-new-password" type="password" minlength="6" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-navy">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../js/config.js"></script>
+  <script type="module">
+    import { getSupabase, initSharedLayout, showToast } from '../js/supabase.js';
+    import { getUserProfile, renderCustomerSidebar, requireAuth, updateNavbarAuth, updatePassword } from '../js/auth.js';
+    import { refreshCartBadge } from '../js/cart.js';
+
+    initSharedLayout();
+    await updateNavbarAuth();
+    const user = await requireAuth();
+    if (user) {
+      await Promise.all([renderCustomerSidebar('profile'), refreshCartBadge()]);
+      const profile = await getUserProfile(user.id);
+      document.getElementById('prof-name').value = profile?.full_name || '';
+      document.getElementById('prof-phone').value = profile?.phone || '';
+      document.getElementById('prof-email').value = user.email || '';
+
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const supabase = getSupabase();
+        const { error } = await supabase
+          .from('profiles')
+          .upsert({
+            id: user.id,
+            full_name: document.getElementById('prof-name').value.trim(),
+            phone: document.getElementById('prof-phone').value.trim(),
+            email: user.email,
+          });
+        if (error) showToast(error.message, 'error');
+        else {
+          showToast('Profile saved successfully!', 'success');
+          await Promise.all([updateNavbarAuth(), renderCustomerSidebar('profile')]);
+        }
+      });
+
+      document.getElementById('password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await updatePassword(document.getElementById('prof-new-password').value);
+          e.target.reset();
+          showToast('Password updated successfully!', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

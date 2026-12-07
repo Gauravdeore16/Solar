@@ -1,0 +1,68 @@
+/* ============================================================================
+   SunGET Solar — Authentication Pages Styles
+   ============================================================================ */
+
+.auth-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background: linear-gradient(160deg, #f8fafc 0%, #eff6ff 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-xl);
+  padding: 36px 32px;
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-header img {
+  height: 44px;
+  margin: 0 auto 14px;
+}
+
+.auth-header h1 {
+  margin: 0 0 6px;
+  font-size: 1.55rem;
+  color: var(--navy-900);
+}
+
+.auth-header p {
+  margin: 0;
+  color: var(--slate-600);
+  font-size: 0.92rem;
+}
+
+.auth-footer {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--slate-200);
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--slate-600);
+}
+
+.auth-footer a {
+  color: var(--amber-600);
+  font-weight: 700;
+}
+
+.auth-links-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  font-size: 0.86rem;
+}
+
+.auth-links-row a { color: var(--navy-700); font-weight: 600; }

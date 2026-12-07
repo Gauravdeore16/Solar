@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="18" fill="#1e293b"/>
+  <rect x="172" y="96" width="56" height="164" rx="8" fill="#475569"/>
+  <rect x="150" y="64" width="100" height="36" rx="10" fill="#0f294a" stroke="#f59e0b" stroke-width="3"/>
+  <rect x="164" y="100" width="72" height="26" rx="6" fill="#fde047"/>
+  <polygon points="164,126 236,126 286,260 114,260" fill="#fef08a" fill-opacity="0.18"/>
+  <rect x="24" y="24" width="106" height="28" rx="14" fill="#10b981"/>
+  <text x="77" y="43" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="800" fill="#fff">24W GARDEN LED</text>
+</svg>

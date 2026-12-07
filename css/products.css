@@ -1,0 +1,170 @@
+/* ============================================================================
+   SunGET Solar — Catalogue & Product Details Styles
+   ============================================================================ */
+
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.filter-panel {
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  position: sticky;
+  top: 94px;
+}
+
+.filter-panel h3 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  color: var(--navy-900);
+}
+
+.filter-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.filter-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--slate-700);
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.filter-btn:hover { background: var(--slate-100); }
+.filter-btn.active {
+  background: #fffbeb;
+  border-color: var(--amber-500);
+  color: var(--navy-900);
+}
+
+.catalog-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Product Details */
+.product-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 36px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+}
+
+.detail-image-box {
+  background: var(--slate-100);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--slate-200);
+}
+
+.detail-image-box img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.detail-meta h1 {
+  margin: 8px 0 10px;
+  font-size: 1.8rem;
+  color: var(--navy-900);
+}
+
+.detail-price-box {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  background: var(--slate-50);
+  border-radius: var(--radius-md);
+}
+
+.detail-price-box .price-current { font-size: 1.85rem; }
+
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--white);
+}
+.qty-control button {
+  width: 36px;
+  height: 40px;
+  border: none;
+  background: var(--slate-100);
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.qty-control input {
+  width: 48px;
+  height: 40px;
+  border: none;
+  text-align: center;
+  font-weight: 700;
+}
+
+.specs-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+}
+.specs-table th,
+.specs-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--slate-200);
+  text-align: left;
+  font-size: 0.9rem;
+}
+.specs-table th {
+  width: 38%;
+  color: var(--slate-600);
+  background: var(--slate-50);
+}
+
+@media (max-width: 1020px) {
+  .catalog-layout, .product-detail-grid { grid-template-columns: 1fr; }
+  .filter-panel { position: static; }
+  .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .catalog-grid { grid-template-columns: 1fr; }
+}

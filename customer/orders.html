@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>My Orders &amp; Tracking</h1>
+      <p>Track delivery status, download tax invoices, or manage eligible cancellations.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding:36px 0 64px;">
+    <div class="container portal-layout">
+      <div id="customer-sidebar-slot"></div>
+      <div id="orders-list-container"><div class="spinner"></div></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../js/config.js"></script>
+  <script type="module">
+    import { initSharedLayout } from '../js/supabase.js';
+    import { renderCustomerSidebar, updateNavbarAuth } from '../js/auth.js';
+    import { refreshCartBadge } from '../js/cart.js';
+    import { renderOrdersPage } from '../js/orders.js';
+
+    initSharedLayout();
+    await Promise.all([updateNavbarAuth(), renderCustomerSidebar('orders'), refreshCartBadge(), renderOrdersPage()]);
+  </script>
+</body>
+</html>

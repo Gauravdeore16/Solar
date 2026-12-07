@@ -1,0 +1,14 @@
+[functions.place-order]
+verify_jwt = true
+
+[functions.create-payment]
+verify_jwt = true
+
+[functions.verify-payment]
+verify_jwt = true
+
+[functions.cancel-order]
+verify_jwt = true
+
+[functions.payment-webhook]
+verify_jwt = false

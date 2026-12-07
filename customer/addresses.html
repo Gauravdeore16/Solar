@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Saved Addresses | SunGET Solar</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo/sunget-logo.svg" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>My Saved Addresses</h1>
+      <p>Add and manage delivery addresses for faster solar equipment checkout.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding:36px 0 64px;">
+    <div class="container portal-layout">
+      <div id="customer-sidebar-slot"></div>
+      <div style="display:grid;gap:22px;">
+        <div class="card">
+          <h2 style="margin:0 0 14px;font-size:1.2rem;">Add New Address</h2>
+          <form id="address-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Address Label (Home / Office / Site)</label>
+                <input name="label" class="form-control" value="Home" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Recipient Name</label>
+                <input name="recipient_name" class="form-control" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input name="phone" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">PIN / Postal Code</label>
+                <input name="postal_code" class="form-control" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address Line 1</label>
+              <input name="address_line1" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address Line 2 (Optional)</label>
+              <input name="address_line2" class="form-control" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">City</label>
+                <input name="city" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">State</label>
+                <input name="state" class="form-control" required />
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:0.9rem;">
+              <input type="checkbox" name="is_default" />
+              <span>Set as default delivery address</span>
+            </label>
+            <button type="submit" class="btn btn-primary">Save Address</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 14px;font-size:1.2rem;">Saved Addresses</h2>
+          <div id="saved-addresses-list"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../js/config.js"></script>
+  <script type="module">
+    import { escapeHtml, getSupabase, initSharedLayout, showToast } from '../js/supabase.js';
+    import { renderCustomerSidebar, requireAuth, updateNavbarAuth } from '../js/auth.js';
+    import { refreshCartBadge } from '../js/cart.js';
+
+    initSharedLayout();
+    await updateNavbarAuth();
+    const user = await requireAuth();
+
+    if (user) {
+      await Promise.all([renderCustomerSidebar('addresses'), refreshCartBadge()]);
+      const supabase = getSupabase();
+      const listEl = document.getElementById('saved-addresses-list');
+
+      async function loadAddresses() {
+        const { data, error } = await supabase
+          .from('addresses')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('is_default', { ascending: false })
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          listEl.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
+          return;
+        }
+
+        if (!data?.length) {
+          listEl.innerHTML = '<p style="color:var(--slate-600);margin:0;">No saved addresses yet.</p>';
+          return;
+        }
+
+        listEl.innerHTML = `
+          <div style="display:grid;gap:12px;">
+            ${data
+              .map(
+                (a) => `
+                <div style="border:1px solid var(--slate-200);border-radius:12px;padding:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <div>
+                    <strong>${escapeHtml(a.label)} — ${escapeHtml(a.recipient_name)}</strong>
+                    ${a.is_default ? '<span class="badge badge-green" style="margin-left:6px;">Default</span>' : ''}
+                    <div style="font-size:0.9rem;color:var(--slate-600);margin-top:4px;">
+                      ${escapeHtml(a.address_line1)}${a.address_line2 ? ', ' + escapeHtml(a.address_line2) : ''}<br/>
+                      ${escapeHtml(a.city)}, ${escapeHtml(a.state)} - ${escapeHtml(a.postal_code)}<br/>
+                      Phone: ${escapeHtml(a.phone)}
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:flex-start;">
+                    ${!a.is_default ? `<button type="button" class="btn btn-outline btn-sm" data-default="${a.id}">Set Default</button>` : ''}
+                    <button type="button" class="btn btn-danger btn-sm" data-del="${a.id}">Delete</button>
+                  </div>
+                </div>
+              `,
+              )
+              .join('')}
+          </div>
+        `;
+
+        listEl.querySelectorAll('[data-default]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            await supabase.from('addresses').update({ is_default: true }).eq('id', btn.dataset.default).eq('user_id', user.id);
+            showToast('Default address updated', 'success');
+            await loadAddresses();
+          });
+        });
+
+        listEl.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            await supabase.from('addresses').delete().eq('id', btn.dataset.del).eq('user_id', user.id);
+            showToast('Address deleted', 'info');
+            await loadAddresses();
+          });
+        });
+      }
+
+      document.getElementById('address-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = {
+          user_id: user.id,
+          label: fd.get('label'),
+          recipient_name: fd.get('recipient_name'),
+          phone: fd.get('phone'),
+          postal_code: fd.get('postal_code'),
+          address_line1: fd.get('address_line1'),
+          address_line2: fd.get('address_line2'),
+          city: fd.get('city'),
+          state: fd.get('state'),
+          is_default: e.target.elements['is_default'].checked,
+        };
+        const { error } = await supabase.from('addresses').insert(payload);
+        if (error) {
+          showToast(error.message, 'error');
+          return;
+        }
+        e.target.reset();
+        showToast('Address saved', 'success');
+        await loadAddresses();
+      });
+
+      await loadAddresses();
+    }
+  </script>
+</body>
+</html>
